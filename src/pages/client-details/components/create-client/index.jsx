@@ -21,7 +21,7 @@ const CreateClient = () => {
 
   const { clientId } = useParams();
 
-  const { control, reset, handleSubmit } = useForm();
+  const { control, reset, handleSubmit } = useForm({ mode: "onTouched" });
 
   const { data: client } = useClientById(clientId);
 

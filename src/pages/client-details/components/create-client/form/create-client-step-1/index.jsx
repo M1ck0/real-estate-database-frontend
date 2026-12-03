@@ -11,10 +11,13 @@ import { building, propertyStatus, propertyType } from "common/constants";
 
 import { sortByName } from "common/utils";
 
-const FieldRow = ({ label, hint, children }) => (
-  <div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
+const FieldRow = ({ label, hint, required, children }) => (
+  <div className="flex flex-col gap-3 py-5 sm:flex-row sm:items-start sm:justify-between">
     <div className="sm:w-48 sm:flex-shrink-0">
-      <p className="text-sm font-medium text-slate-800">{label}</p>
+      <p className="text-sm font-medium text-slate-800">
+        {label}
+        {required && <span className="ml-1 text-red-500">*</span>}
+      </p>
       {hint && <p className="mt-0.5 text-xs text-slate-500">{hint}</p>}
     </div>
     <div className="flex-1 sm:max-w-[360px]">{children}</div>
@@ -36,122 +39,167 @@ const CreateClientStep1 = ({ loading, clientId, control }) => {
       </div>
 
       <div className="divide-y divide-slate-100 px-6">
+        {/* ── Basic info ── */}
         <Controller
           name="name"
           control={control}
-          render={({ field }) => (
-            <FieldRow label="Ime" hint="Ime i prezime klijenta">
-              <Input placeholder="Npr. Marko Marković" {...field} />
-            </FieldRow>
-          )}
-        />
-        <Controller
-          name="phone"
-          control={control}
-          render={({ field }) => (
-            <FieldRow label="Telefon" hint="Kontakt telefon">
-              <Input placeholder="+387 61 000 000" type="tel" {...field} />
+          rules={{ required: "Ime je obavezno" }}
+          render={({ field, fieldState: { error } }) => (
+            <FieldRow label="Ime" hint="Ime i prezime klijenta" required>
+              <Input placeholder="Npr. Marko Marković" error={error} {...field} />
             </FieldRow>
           )}
         />
 
+        <Controller
+          name="phone"
+          control={control}
+          rules={{ required: "Telefon je obavezan" }}
+          render={({ field, fieldState: { error } }) => (
+            <FieldRow label="Telefon" hint="Kontakt telefon" required>
+              <Input placeholder="+387 61 000 000" type="tel" error={error} {...field} />
+            </FieldRow>
+          )}
+        />
+
+        {/* ── Preferences ── */}
         <div className="py-3">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">
             Preferencije nekretnine
           </p>
+
           <Controller
             name="minPrice"
             control={control}
-            render={({ field }) => (
-              <FieldRow label="Cijena od" hint="Minimalni budžet">
-                <Input prefix="€" placeholder="0" type="number" {...field} />
+            rules={{ required: "Minimalna cijena je obavezna" }}
+            render={({ field, fieldState: { error } }) => (
+              <FieldRow label="Cijena od" hint="Minimalni budžet" required>
+                <Input
+                  prefix="€"
+                  placeholder="0"
+                  type="number"
+                  error={error}
+                  {...field}
+                />
               </FieldRow>
             )}
           />
+
           <Controller
             name="maxPrice"
             control={control}
-            render={({ field }) => (
-              <FieldRow label="Cijena do" hint="Maksimalni budžet">
-                <Input prefix="€" placeholder="0" type="number" {...field} />
+            rules={{ required: "Maksimalna cijena je obavezna" }}
+            render={({ field, fieldState: { error } }) => (
+              <FieldRow label="Cijena do" hint="Maksimalni budžet" required>
+                <Input
+                  prefix="€"
+                  placeholder="0"
+                  type="number"
+                  error={error}
+                  {...field}
+                />
               </FieldRow>
             )}
           />
+
           <Controller
             name="locations"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState: { error } }) => (
               <FieldRow label="Lokacije" hint="Željene lokacije">
                 <MultiSelect
                   placeholder="Odaberite lokacije..."
                   data={sortByName(locations)}
+                  error={error}
                   {...field}
                 />
               </FieldRow>
             )}
           />
+
           <Controller
             name="type"
             control={control}
-            render={({ field }) => (
-              <FieldRow label="Tip" hint="Vrsta nekretnine">
-                <Select placeholder="Odaberite tip..." data={propertyType} {...field} />
-              </FieldRow>
-            )}
-          />
-          <Controller
-            name="status"
-            control={control}
-            render={({ field }) => (
-              <FieldRow label="Status" hint="Kupovina ili najam">
+            rules={{ required: "Tip nekretnine je obavezan" }}
+            render={({ field, fieldState: { error } }) => (
+              <FieldRow label="Tip" hint="Vrsta nekretnine" required>
                 <Select
-                  placeholder="Odaberite status..."
-                  data={propertyStatus}
+                  placeholder="Odaberite tip..."
+                  data={propertyType}
+                  error={error}
                   {...field}
                 />
               </FieldRow>
             )}
           />
+
+          <Controller
+            name="status"
+            control={control}
+            rules={{ required: "Status je obavezan" }}
+            render={({ field, fieldState: { error } }) => (
+              <FieldRow label="Status" hint="Kupovina ili najam" required>
+                <Select
+                  placeholder="Odaberite status..."
+                  data={propertyStatus}
+                  error={error}
+                  {...field}
+                />
+              </FieldRow>
+            )}
+          />
+
           <Controller
             name="building"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState: { error } }) => (
               <FieldRow label="Gradnja" hint="Tip gradnje">
-                <Select placeholder="Odaberite gradnju..." data={building} {...field} />
+                <Select
+                  placeholder="Odaberite gradnju..."
+                  data={building}
+                  error={error}
+                  {...field}
+                />
               </FieldRow>
             )}
           />
+
           <Controller
             name="bedrooms"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState: { error } }) => (
               <FieldRow label="Sobe" hint="Željeni broj soba">
-                <Input placeholder="Npr. 2" type="number" {...field} />
+                <Input placeholder="Npr. 2" type="number" error={error} {...field} />
               </FieldRow>
             )}
           />
+
           <Controller
             name="bathrooms"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState: { error } }) => (
               <FieldRow label="Kupatila" hint="Željeni broj kupatila">
-                <Input placeholder="Npr. 1" type="number" {...field} />
+                <Input placeholder="Npr. 1" type="number" error={error} {...field} />
               </FieldRow>
             )}
           />
+
           <Controller
             name="floor"
             control={control}
-            render={({ field }) => (
+            render={({ field, fieldState: { error } }) => (
               <FieldRow label="Sprat" hint="Željeni sprat">
-                <Input placeholder="Npr. 3" type="number" {...field} />
+                <Input placeholder="Npr. 3" type="number" error={error} {...field} />
               </FieldRow>
             )}
           />
         </div>
       </div>
 
-      <div className="flex justify-end border-t border-slate-100 px-6 py-4">
+      <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+        <p className="text-xs text-slate-400">
+          Polja označena sa <span className="text-red-500">*</span> su obavezna
+        </p>
         <Button type="submit" loading={loading}>
           {clientId ? "Sačuvaj izmjene" : "Kreiraj klijenta"}
         </Button>

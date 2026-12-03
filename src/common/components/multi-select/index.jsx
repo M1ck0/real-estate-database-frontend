@@ -10,7 +10,14 @@ import { CheckIcon, ChevronUpDownIcon, XMarkIcon } from "@heroicons/react/20/sol
 
 import { classNames } from "common/utils";
 
-const MultiSelect = ({ data = [], label, placeholder, value, onChange = () => {} }) => {
+const MultiSelect = ({
+  data = [],
+  label,
+  placeholder,
+  value,
+  onChange = () => {},
+  error,
+}) => {
   const [selected, setSelected] = useState([]);
 
   useEffect(() => {
@@ -51,27 +58,34 @@ const MultiSelect = ({ data = [], label, placeholder, value, onChange = () => {}
     <div>
       <Listbox value={selected} onChange={onSelect} multiple>
         {label ? (
-          <Label className="block text-sm font-medium leading-6 text-gray-900">
+          <Label className="mb-1.5 block text-sm font-medium text-slate-700">
             {label}
           </Label>
         ) : null}
 
-        <div className="relative mt-1">
-          <ListboxButton className="relative min-h-[36px] w-full cursor-pointer rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-10 text-left text-sm text-slate-900 transition-shadow duration-150 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+        <div className="relative">
+          <ListboxButton
+            className={classNames(
+              error
+                ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
+                : "border-slate-200 focus:border-teal-500 focus:ring-teal-500/20",
+              "relative min-h-[36px] w-full cursor-pointer rounded-lg border bg-white py-1.5 pl-3 pr-10 text-left text-sm text-slate-900 transition-shadow duration-150 focus:outline-none focus:ring-2",
+            )}
+          >
             <span className="flex flex-wrap gap-1">
               {selected.length === 0 ? (
-                <span className="opacity-40">{placeholder}</span>
+                <span className="text-slate-400">{placeholder}</span>
               ) : (
                 selected.map((item) => (
                   <span
                     key={item.value || item.id}
-                    className="inline-flex items-center gap-1 rounded bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700"
+                    className="inline-flex items-center gap-1 rounded bg-teal-100 px-2 py-0.5 text-xs font-medium text-teal-700"
                   >
                     {item.name}
                     <button
                       type="button"
                       onClick={(e) => removeItem(e, item)}
-                      className="hover:text-indigo-900"
+                      className="hover:text-teal-900"
                     >
                       <XMarkIcon className="h-3 w-3" />
                     </button>
@@ -80,7 +94,7 @@ const MultiSelect = ({ data = [], label, placeholder, value, onChange = () => {}
               )}
             </span>
             <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-              <ChevronUpDownIcon aria-hidden="true" className="h-5 w-5 text-gray-400" />
+              <ChevronUpDownIcon aria-hidden="true" className="h-4 w-4 text-slate-400" />
             </span>
           </ListboxButton>
 
@@ -105,6 +119,9 @@ const MultiSelect = ({ data = [], label, placeholder, value, onChange = () => {}
           </ListboxOptions>
         </div>
       </Listbox>
+      {error?.message ? (
+        <p className="mt-1.5 text-xs text-red-600">{error.message}</p>
+      ) : null}
     </div>
   );
 };

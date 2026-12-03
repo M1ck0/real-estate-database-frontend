@@ -10,7 +10,7 @@ import { CheckIcon, ChevronUpDownIcon } from "@heroicons/react/20/solid";
 
 import { classNames } from "common/utils";
 
-const Select = ({ data, label, placeholder, value, onChange = () => {} }) => {
+const Select = ({ data, label, placeholder, value, onChange = () => {}, error }) => {
   const [selected, setSelected] = useState();
 
   useEffect(() => {
@@ -44,7 +44,14 @@ const Select = ({ data, label, placeholder, value, onChange = () => {} }) => {
         ) : null}
 
         <div className="relative">
-          <ListboxButton className="relative w-full cursor-pointer rounded-lg border border-slate-200 bg-white py-2 pl-3 pr-10 text-left text-sm text-slate-900 transition-shadow duration-150 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20">
+          <ListboxButton
+            className={classNames(
+              error
+                ? "border-red-400 focus:border-red-400 focus:ring-red-400/20"
+                : "border-slate-200 focus:border-teal-500 focus:ring-teal-500/20",
+              "relative w-full cursor-pointer rounded-lg border bg-white py-2 pl-3 pr-10 text-left text-sm text-slate-900 transition-shadow duration-150 focus:outline-none focus:ring-2",
+            )}
+          >
             <span
               className={classNames(
                 selected?.name ? "" : "text-slate-400",
@@ -79,6 +86,9 @@ const Select = ({ data, label, placeholder, value, onChange = () => {} }) => {
           </ListboxOptions>
         </div>
       </Listbox>
+      {error?.message ? (
+        <p className="mt-1.5 text-xs text-red-600">{error.message}</p>
+      ) : null}
     </div>
   );
 };
